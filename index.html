@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- favicon -->
+    <link rel="icon" type="image/x-icon" href="/assets/images/favv.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+
+
+<body>
+
+    <div class="weather-container">
+
+        <h1>Weather Forecast</h1>
+
+        <div class="search-box">
+            <input type="text" id="city" placeholder="Enter city name">
+            <button onclick="getWeather()">Search</button>
+        </div>
+
+        <div class="weather-card">
+
+            <h2 id="cityName">Abuja</h2>
+
+            <div class="weather-icon" id="icon">🌤️</div>
+
+            <h1 id="temperature">--°C</h1>
+
+            <p id="description">Weather condition</p>
+
+            <div class="weather-details">
+
+                <div>
+                    <h3 id="humidity">--%</h3>
+                    <p>Humidity</p>
+                </div>
+
+                <div>
+                    <h3 id="wind">-- km/h</h3>
+                    <p>Wind Speed</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    <Script>
+        
+async function getWeather() {
+
+    const city = document.getElementById("city").value || "Abuja";
+
+    try {
+        // Search for the city
+        const locationResponse = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`
+        );
+
+        const locationData = await locationResponse.json();
+
+        if (!locationData.results) {
+            console.log("City not found!");
+            return;
+        }
+
+        const location = locationData.results[0];
+
+        // Get weather information
+        const weatherResponse = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`
+        );
+
+        const weatherData = await weatherResponse.json();
+
+        const weather = weatherData.current;
+
+        // Display weather information
+        document.getElementById("cityName").textContent =
+            location.name;
+
+        document.getElementById("temperature").textContent =
+            weather.temperature_2m + "°C";
+
+        document.getElementById("humidity").textContent =
+            weather.relative_humidity_2m + "%";
+
+        document.getElementById("wind").textContent =
+            weather.wind_speed_10m + " km/h";
+
+        // Weather condition
+        let description = "Clear Sky";
+        let icon = "☀️";
+
+        if (weather.weather_code >= 1 && weather.weather_code <= 3) {
+            description = "Cloudy";
+            icon = "🌤️";
+        } else if (weather.weather_code >= 45 && weather.weather_code <= 48) {
+            description = "Foggy";
+            icon = "🌫️";
+        } else if (weather.weather_code >= 51 && weather.weather_code <= 67) {
+            description = "Rainy";
+            icon = "🌧️";
+        } else if (weather.weather_code >= 71 && weather.weather_code <= 86) {
+            description = "Snowy";
+            icon = "❄️";
+        } else if (weather.weather_code >= 95) {
+            description = "Thunderstorm";
+            icon = "⛈️";
+        }
+
+        document.getElementById("description").textContent =
+            description;
+
+        document.getElementById("icon").textContent = icon;
+
+    } catch (error) {
+        console.log("Unable to load weather. Please try again.");
+    }
+}
+
+// Load Abuja weather when page opens
+getWeather();
+
+    </Script>
+
+    <script src="script.js"></script>
+</body>
+</html>
